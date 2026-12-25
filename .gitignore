@@ -3,3 +3,10 @@ server/data/users.json
 server/data/*.tmp
 *.log
 node_modules/
+
+# Private environment & configuration files
+.env
+.env.*
+
+# Netlify local state
+.netlify/

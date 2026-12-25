@@ -25,7 +25,7 @@ Requires **Node.js 18+** (uses built-in modules only — zero `npm install` requ
    - Public navigation (search, two-floor map, Dijkstra routing, directory) works for everyone.
    - Click **Admin** in the navbar and sign in with the account you created in Step 1.
 
-> **Offline / static mode:** You can still open `index.html` directly for public campus navigation; admin sign-in stays safely locked until the server is running.
+> **Offline / static mode:** You can still open `public/index.html` directly for public campus navigation; admin sign-in stays safely locked until the server is running.
 
 ---
 
@@ -33,15 +33,17 @@ Requires **Node.js 18+** (uses built-in modules only — zero `npm install` requ
 
 ```text
 campus navigation/
-├── index.html                  # Semantic, accessible HTML structure
-├── style.css                   # Clean university UI design system & responsive layouts
-├── script.js                   # Wayfinding engine, directory, XSS-safe DOM, AuthService
+├── public/                     # Static frontend published by Netlify & served by Node.js
+│   ├── index.html              # Semantic, accessible HTML structure
+│   ├── style.css               # Clean university UI design system & responsive layouts
+│   └── script.js               # Wayfinding engine, directory, XSS-safe DOM, AuthService
 ├── server/
-│   ├── server.js               # Zero-dependency Node.js HTTP server & API
+│   ├── server.js               # Zero-dependency Node.js HTTP server & API (serves public/)
 │   ├── setup-admin.js          # Interactive CLI to create/update salted scrypt admin hash
 │   ├── default-locations.json  # Official 44 ARMIET default locations
 │   └── data/                   # Runtime persistence (users.json is gitignored)
-├── .gitignore                  # Excludes secrets and temp files
+├── netlify.toml                # Netlify config (publishes public/ only + security headers)
+├── .gitignore                  # Excludes secrets, env files, Netlify cache, and temp files
 ├── .gitattributes              # Git line-ending configuration
 └── README.md                   # Documentation
 ```
@@ -59,7 +61,7 @@ campus navigation/
 - **Sessions:** Opaque 256-bit tokens stored server-side in `HttpOnly; SameSite=Strict` cookies (`Secure` automatically enabled when `NODE_ENV=production` or `COOKIE_SECURE=true`).
 - **CSRF protection:** Random per-session token required in `X-CSRF-Token` on all `POST`/`PUT`/`PATCH`/`DELETE` requests.
 - **Rate limiting:** Blocks repeated failed login attempts per IP (5 failures per 15-minute window → HTTP `429`).
-- **Static allowlist:** Only frontend assets are served; `server/`, `.git/`, and `users.json` are never exposed.
+- **Static allowlist:** Only allowlisted frontend assets inside `public/` are served (with path-containment verification); `server/`, `.git/`, `.env`, `netlify.toml`, and `users.json` are never exposed.
 - **Atomic writes & validation:** All room and announcement updates validate schemas server-side and persist atomically to `server/data/`.
 
 ### API Endpoints
@@ -72,7 +74,9 @@ campus navigation/
   - `POST /api/notices`, `PATCH /api/notices/:id`, `DELETE /api/notices/:id`
 
 ## Production Deployment Notes
-- Always run behind HTTPS (reverse proxy such as Nginx, Caddy, or a managed host) with `NODE_ENV=production` (or `COOKIE_SECURE=true`) so session cookies carry the `Secure` flag.
+- **Netlify (frontend):** `netlify.toml` is configured with `publish = "public"`, so Netlify only uploads and publishes the static frontend files inside `public/`. Backend code (`server/`), setup scripts, and `server/data/users.json` are never published.
+- **Backend hosting (required for Admin Login & persistence):** Netlify serves static files only and does not run the persistent Node.js server in `server/server.js`. Deploy `server/` separately on a Node.js host (e.g., Render, Railway, Fly.io, or a VPS) behind HTTPS with `NODE_ENV=production` (or `COOKIE_SECURE=true`) so session cookies carry the `Secure` flag, and set `HOST=0.0.0.0` if required by the host.
+- **Connecting frontend to backend on Netlify:** Uncomment the `[[redirects]]` block in `netlify.toml` and replace the placeholder URL with your deployed backend URL so `/api/*` requests proxy same-origin (preserving `HttpOnly; SameSite=Strict` session cookies and CSRF protection).
 - Rotate credentials anytime by re-running `node server/setup-admin.js`.
 - Verify physical coordinates for the Ground Floor Lift Lobby on campus if you wish to add a dedicated Ground Floor elevator marker.
 

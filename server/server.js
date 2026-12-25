@@ -18,7 +18,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || "127.0.0.1";
 const IS_PROD = process.env.NODE_ENV === "production" || process.env.COOKIE_SECURE === "true";
 
-const ROOT_DIR = path.resolve(__dirname, "..");
+const PUBLIC_DIR = path.resolve(__dirname, "..", "public");
 const DATA_DIR = path.join(__dirname, "data");
 const DEFAULT_LOCATIONS_FILE = path.join(__dirname, "default-locations.json");
 const LOCATIONS_FILE = path.join(DATA_DIR, "locations.json");
@@ -601,8 +601,23 @@ function handleStatic(req, res, pathname) {
         return res.end("Not Found");
     }
 
-    const fullPath = path.join(ROOT_DIR, entry.file);
-    if (!fs.existsSync(fullPath)) {
+    const fullPath = path.resolve(PUBLIC_DIR, entry.file);
+    if (!fullPath.startsWith(PUBLIC_DIR + path.sep)) {
+        setSecurityHeaders(res, false);
+        res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+        return res.end("Forbidden");
+    }
+
+    let stats;
+    try {
+        stats = fs.statSync(fullPath);
+    } catch {
+        setSecurityHeaders(res, false);
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+        return res.end("Not Found");
+    }
+
+    if (!stats.isFile()) {
         setSecurityHeaders(res, false);
         res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
         return res.end("Not Found");

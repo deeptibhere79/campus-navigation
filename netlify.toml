@@ -1,0 +1,25 @@
+[build]
+  # Publish only the public/ directory containing static frontend files.
+  # Backend files inside server/ (server.js, setup-admin.js, data/, users.json)
+  # and root config files are never uploaded or publicly served by Netlify.
+  publish = "public"
+  command = ""
+
+# Optional: After deploying the Node.js backend (server/) to a Node host
+# (e.g., Render, Railway, Fly.io, or a VPS), uncomment and replace the URL
+# below so /api/* requests are proxied same-origin. This preserves HttpOnly +
+# SameSite=Strict session cookies and CSRF protection.
+#
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://YOUR-BACKEND-HOST.example.com/api/:splat"
+#   status = 200
+#   force = true
+
+# Security headers for published static files
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
