@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CampusConnect – Interactive two-floor campus navigation and location directory for Alamuri Ratnamala Institute of Engineering & Technology (ARMIET).">
+    <title>CampusConnect | ARMIET Smart Campus Navigation</title>
+
+    <!-- Inline SVG Favicon (no missing local file) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Cpath d='M16 7l8 4v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9v-6l8-4z' fill='none' stroke='%23FFFFFF' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='15' r='2.5' fill='%23FFFFFF'/%3E%3C/svg%3E">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <a href="#mainContent" class="skip-link">Skip to main content</a>
+
+    <!-- =====================================
+         CAMPUS LIVE NOTICE / BROADCAST BAR
+    ====================================== -->
+    <div class="campus-broadcast-bar" id="campusBroadcastBar" role="status" aria-live="polite" style="display: none;">
+        <div class="broadcast-inner">
+            <span class="broadcast-tag"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Notice</span>
+            <span class="broadcast-text" id="broadcastText">Welcome to ARMIET Smart Campus Navigation.</span>
+            <button class="broadcast-close" id="closeBroadcastBtn" type="button" title="Dismiss notice" aria-label="Dismiss notice">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================
+         NAVBAR
+    ====================================== -->
+    <header class="navbar" id="navbar">
+        <a href="#home" class="logo" aria-label="CampusConnect Home">
+            <img src="armiet-logo.png" alt="ARMIET Logo" class="armiet-nav-logo" id="armietNavLogo" data-brand-fallback="logo">
+            <span class="logo-divider" aria-hidden="true"></span>
+            <span class="logo-text">
+                <strong>Campus<span>Connect</span></strong>
+                <small>ARMIET Campus Navigation</small>
+            </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+            <a href="#home" class="nav-link active">Home</a>
+            <a href="#map" class="nav-link">Campus Map</a>
+            <a href="#locations" class="nav-link">Directory</a>
+            <a href="#about" class="nav-link">About</a>
+        </nav>
+
+        <div class="nav-actions">
+            <button class="theme-toggle-btn" id="themeToggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false">
+                <i class="fa-solid fa-moon" aria-hidden="true"></i>
+            </button>
+
+            <button class="admin-nav-btn" id="adminNavBtn" type="button" title="Campus Administration Portal">
+                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                <span id="adminNavText">Admin</span>
+            </button>
+
+            <a href="#map" class="nav-cta-btn">
+                <i class="fa-solid fa-route" aria-hidden="true"></i>
+                <span>Find Route</span>
+            </a>
+
+            <button class="menu-btn" id="menuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- MOBILE MENU -->
+    <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation" aria-hidden="true">
+        <a href="#home" class="mobile-link">Home</a>
+        <a href="#map" class="mobile-link">Campus Map</a>
+        <a href="#locations" class="mobile-link">Directory</a>
+        <a href="#about" class="mobile-link">About</a>
+        <button class="mobile-admin-btn" id="mobileAdminBtn" type="button">
+            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+            <span>Admin Portal</span>
+        </button>
+        <div class="mobile-menu-footer">
+            <span class="badge-mini"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ARMIET &bull; Ground &amp; First Floor</span>
+        </div>
+    </nav>
+
+    <!-- =====================================
+         MAIN PUBLIC VIEW CONTAINER
+    ====================================== -->
+    <main id="publicViewContainer">
+        <div id="mainContent">
+
+            <!-- =====================================
+                 HERO SECTION (Search-Focused)
+            ====================================== -->
+            <section class="hero" id="home">
+                <div class="hero-content">
+                    <div class="badge">
+                        <span class="pulse-indicator" aria-hidden="true"></span>
+                        <span>Alamuri Ratnamala Institute of Engineering &amp; Technology</span>
+                    </div>
+
+                    <h1>Find Your Destination.<br><span>Navigate Your Campus.</span></h1>
+
+                    <p>
+                        Locate lecture halls, engineering laboratories, faculty cabins, and administrative offices
+                        across both campus floors with corridor-based directions.
+                    </p>
+
+                    <!-- MAIN CAMPUS SEARCH -->
+                    <div class="search-wrapper" role="search">
+                        <label for="searchInput" class="sr-only">Search campus classrooms, labs, offices, stairs, or lift</label>
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                            <input
+                                type="search"
+                                id="searchInput"
+                                placeholder="Search classrooms, labs, offices, stairs, or lift..."
+                                autocomplete="off"
+                                role="combobox"
+                                aria-autocomplete="list"
+                                aria-expanded="false"
+                                aria-controls="suggestions"
+                            >
+                            <button class="clear-btn" id="clearBtn" type="button" title="Clear search" aria-label="Clear search" hidden>
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="suggestions" id="suggestions" role="listbox" aria-label="Search suggestions"></div>
+                    </div>
+
+                    <!-- POPULAR DESTINATIONS -->
+                    <div class="hero-quick-tags" aria-label="Popular destinations">
+                        <span class="quick-label">Popular:</span>
+                        <button class="quick-tag" type="button" data-target="Admin Office">Admin Office</button>
+                        <button class="quick-tag" type="button" data-target="AIML Lab 14">AIML Lab 14</button>
+                        <button class="quick-tag" type="button" data-target="AR/VR Lab">AR/VR Lab</button>
+                        <button class="quick-tag" type="button" data-target="Exam Section">Exam Section</button>
+                        <button class="quick-tag" type="button" data-target="Placement Cell">Placement Cell</button>
+                        <button class="quick-tag" type="button" data-target="Computer Lab">Computer Lab</button>
+                    </div>
+
+                    <div class="hero-actions">
+                        <a href="#map" class="explore-btn">
+                            <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+                            <span>Open Campus Map</span>
+                        </a>
+                        <a href="#locations" class="secondary-btn">
+                            <i class="fa-solid fa-list" aria-hidden="true"></i>
+                            <span>Browse Directory (<span id="heroRoomCount">44</span>)</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- CLEAN CAMPUS PREVIEW PANEL -->
+                <aside class="hero-preview-panel" aria-label="Campus overview summary">
+                    <div class="preview-card-header">
+                        <img src="armiet-emblem.png" alt="ARMIET Emblem" class="preview-emblem" data-brand-fallback="emblem">
+                        <div>
+                            <strong>ARMIET Main Block</strong>
+                            <span>Shahapur Campus &bull; DTE Code 3219</span>
+                        </div>
+                    </div>
+
+                    <div class="preview-floor-list">
+                        <button type="button" class="preview-floor-row" data-jump-floor="ground">
+                            <span class="preview-floor-code">L00</span>
+                            <span class="preview-floor-info">
+                                <strong>Ground Floor</strong>
+                                <small id="previewGroundMeta">24 mapped spaces &bull; Admin, Labs, Entry</small>
+                            </span>
+                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                        </button>
+
+                        <button type="button" class="preview-floor-row" data-jump-floor="first">
+                            <span class="preview-floor-code">L01</span>
+                            <span class="preview-floor-info">
+                                <strong>First Floor</strong>
+                                <small id="previewFirstMeta">20 mapped spaces &bull; CS/AIML, Exam, Lift</small>
+                            </span>
+                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    <div class="preview-quick-stats">
+                        <div class="preview-stat">
+                            <strong id="previewAvailCount">40</strong>
+                            <span>Available</span>
+                        </div>
+                        <div class="preview-stat">
+                            <strong id="previewOccupiedCount">3</strong>
+                            <span>In Class</span>
+                        </div>
+                        <div class="preview-stat">
+                            <strong>2</strong>
+                            <span>Floors</span>
+                        </div>
+                    </div>
+
+                    <p class="preview-note">
+                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                        <span>Status indicators reflect locally stored data in this browser.</span>
+                    </p>
+                </aside>
+            </section>
+
+            <!-- =====================================
+                 INTERACTIVE CAMPUS MAP SECTION
+            ====================================== -->
+            <section class="map-section" id="map">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-label">
+                            <i class="fa-solid fa-compass" aria-hidden="true"></i> Interactive Wayfinding
+                        </span>
+                        <h2>Campus Map</h2>
+                        <p>
+                            Select a starting point and destination to calculate shortest corridor walking routes across Ground Floor (L00) and First Floor (L01).
+                        </p>
+                    </div>
+
+                    <div class="heading-actions">
+                        <button class="reset-btn" id="resetBtn" type="button" title="Reset route and map selection">
+                            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                            <span>Reset Map</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ROUTE PLANNER -->
+                <div class="route-planner-card">
+                    <div class="route-planner-header">
+                        <div class="route-planner-title">
+                            <i class="fa-solid fa-route" aria-hidden="true"></i>
+                            <span>Route Planner</span>
+                        </div>
+                        <div class="route-options">
+                            <label class="accessibility-toggle" for="accessibleToggle" title="Prefer elevator transition for cross-floor routes">
+                                <input type="checkbox" id="accessibleToggle" class="sr-only">
+                                <span class="toggle-slider" aria-hidden="true"></span>
+                                <span class="toggle-label"><i class="fa-solid fa-wheelchair" aria-hidden="true"></i> Elevator Preferred</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="route-planner-grid">
+                        <div class="route-field">
+                            <label for="startLocation">
+                                <i class="fa-solid fa-circle start-dot" aria-hidden="true"></i>
+                                <span>Starting Point</span>
+                            </label>
+                            <div class="select-wrapper">
+                                <i class="fa-solid fa-person-walking select-icon" aria-hidden="true"></i>
+                                <select id="startLocation">
+                                    <option value="">Choose starting point...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button class="swap-icon" id="swapBtn" type="button" title="Swap starting point and destination" aria-label="Swap starting point and destination">
+                            <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>
+                        </button>
+
+                        <div class="route-field">
+                            <label for="destinationLocation">
+                                <i class="fa-solid fa-location-dot dest-dot" aria-hidden="true"></i>
+                                <span>Destination</span>
+                            </label>
+                            <div class="select-wrapper">
+                                <i class="fa-solid fa-bullseye select-icon" aria-hidden="true"></i>
+                                <select id="destinationLocation">
+                                    <option value="">Choose destination...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="route-actions-group">
+                            <button class="route-btn" id="routeBtn" type="button">
+                                <i class="fa-solid fa-diamond-turn-right" aria-hidden="true"></i>
+                                <span>Find Route</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- QUICK ROUTE PRESETS -->
+                    <div class="quick-route-presets">
+                        <span class="preset-label"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Quick Routes:</span>
+                        <button class="preset-btn" type="button" data-start="Main Entrance" data-dest="Admin Office">Entrance &rarr; Admin</button>
+                        <button class="preset-btn" type="button" data-start="Main Entrance" data-dest="AIML Lab 14">Entrance &rarr; AIML Lab 14</button>
+                        <button class="preset-btn" type="button" data-start="Admin Office" data-dest="Exam Section">Admin &rarr; Exam Section</button>
+                        <button class="preset-btn" type="button" data-start="Main Entrance" data-dest="AR/VR Lab">Entrance &rarr; AR/VR Lab</button>
+                        <button class="preset-btn" type="button" data-start="Computer Lab" data-dest="Drawing Room">Computer Lab &rarr; Drawing</button>
+                    </div>
+                </div>
+
+                <!-- MAP CONTAINER -->
+                <div class="map-container">
+                    <!-- MAP TOP BAR -->
+                    <div class="map-topbar">
+                        <div class="map-title">
+                            <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+                            <div>
+                                <strong>ARMIET Campus Floor Plan</strong>
+                                <span>Click any room marker for details and routing actions. Drag to pan.</span>
+                            </div>
+                        </div>
+
+                        <!-- MAP CONTROLS & ZOOM -->
+                        <div class="map-toolbar">
+                            <span class="zoom-level-readout" id="zoomReadout" aria-live="polite">100%</span>
+                            <div class="zoom-controls" role="group" aria-label="Map zoom controls">
+                                <button class="zoom-btn" id="zoomOutBtn" type="button" title="Zoom out" aria-label="Zoom out">
+                                    <i class="fa-solid fa-minus" aria-hidden="true"></i>
+                                </button>
+                                <button class="zoom-btn" id="zoomInBtn" type="button" title="Zoom in" aria-label="Zoom in">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                </button>
+                                <button class="zoom-btn" id="zoomResetBtn" type="button" title="Reset zoom" aria-label="Reset zoom">
+                                    <i class="fa-solid fa-expand" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FLOOR SWITCHER & LEGEND -->
+                    <div class="floor-controls-bar">
+                        <div class="floor-switcher" role="tablist" aria-label="Select campus floor">
+                            <button class="floor-btn active" data-floor="ground" type="button" role="tab" aria-selected="true" aria-controls="floorMapGround">
+                                <i class="fa-solid fa-building" aria-hidden="true"></i>
+                                <span>Ground Floor</span>
+                                <span class="floor-level-tag">L00</span>
+                            </button>
+
+                            <button class="floor-btn" data-floor="first" type="button" role="tab" aria-selected="false" aria-controls="floorMapFirst">
+                                <i class="fa-solid fa-stairs" aria-hidden="true"></i>
+                                <span>First Floor</span>
+                                <span class="floor-level-tag">L01</span>
+                            </button>
+                        </div>
+
+                        <div class="map-legend" aria-label="Map category legend">
+                            <span class="legend-item"><span class="legend-color legend-lab"></span> Labs</span>
+                            <span class="legend-item"><span class="legend-color legend-class"></span> Classrooms</span>
+                            <span class="legend-item"><span class="legend-color legend-office"></span> Offices</span>
+                            <span class="legend-item"><span class="legend-color legend-common"></span> Common</span>
+                            <span class="legend-item"><span class="legend-color legend-stairs"></span> Stairs / Lift</span>
+                        </div>
+                    </div>
+
+                    <!-- MULTI-LEG CROSS-FLOOR BANNER -->
+                    <div class="cross-floor-banner" id="crossFloorBanner" style="display: none;">
+                        <div class="banner-pill">
+                            <i class="fa-solid fa-shuffle" aria-hidden="true"></i>
+                            <span id="crossFloorText">Cross-Floor Route in Progress</span>
+                        </div>
+                        <div class="cross-floor-tabs">
+                            <button class="leg-tab active" id="legTabGround" type="button" data-floor="ground">
+                                <span class="leg-step-num">1</span> Ground Floor Leg
+                            </button>
+                            <span class="leg-separator" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+                            <button class="leg-tab" id="legTabFirst" type="button" data-floor="first">
+                                <span class="leg-step-num">2</span> First Floor Leg
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- MAP SWIPE HINT (MOBILE) -->
+                    <div class="map-swipe-hint">
+                        <i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i>
+                        <span>Drag or swipe the floor plan to inspect all wings</span>
+                    </div>
+
+                    <!-- MAP VIEWPORT -->
+                    <div class="map-viewport" id="mapViewport" tabindex="0" aria-label="Interactive campus map viewport">
+                        <div class="map-zoom-stage" id="mapZoomStage">
+
+                            <!-- =================================
+                                 GROUND FLOOR MAP (L00)
+                            ================================== -->
+                            <div class="floor-map active-floor" data-floor="ground" id="floorMapGround" role="tabpanel">
+                                <div class="floor-map-header">
+                                    <div class="floor-badge-container">
+                                        <span class="level-indicator">LEVEL 00</span>
+                                        <h3>Ground Floor Plan</h3>
+                                        <p class="floor-subtitle">Laboratories, Administrative Wing, Main Entrance &amp; Central Courtyard</p>
+                                    </div>
+                                    <div class="floor-icon-badge" aria-hidden="true">
+                                        <i class="fa-solid fa-building"></i>
+                                    </div>
+                                </div>
+
+                                <div class="interactive-floor" id="groundInteractiveFloor">
+                                    <!-- Compass -->
+                                    <div class="map-compass" aria-hidden="true">
+                                        <span class="compass-n">N</span>
+                                        <i class="fa-solid fa-location-arrow"></i>
+                                    </div>
+
+                                    <!-- Hallway Corridors Visual Overlay -->
+                                    <div class="hallway-corridor hallway-north" aria-hidden="true">
+                                        <span>North Corridor</span>
+                                    </div>
+                                    <div class="hallway-corridor hallway-south" aria-hidden="true">
+                                        <span>South Corridor</span>
+                                    </div>
+                                    <div class="hallway-corridor hallway-west" aria-hidden="true">
+                                        <span>West Hall</span>
+                                    </div>
+                                    <div class="hallway-corridor hallway-east" aria-hidden="true">
+                                        <span>East Hall</span>
+                                    </div>
+
+                                    <!-- SVG ROUTE LAYER -->
+                                    <svg class="floor-route-svg" id="svgGround" aria-hidden="true"></svg>
+
+                                    <!-- TOP ROOMS (North Wing) -->
+                                    <button type="button" class="floor-location chem" data-location="Chemistry Lab" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-flask" aria-hidden="true"></i>
+                                        <span>Chemistry Lab</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location physics" data-location="Physics Lab" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-atom" aria-hidden="true"></i>
+                                        <span>Physics Lab</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location bee" data-location="BEE Lab" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+                                        <span>BEE Lab</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location language" data-location="Language Lab" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-language" aria-hidden="true"></i>
+                                        <span>Language Lab</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location mechanics" data-location="Mechanics Lab" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-gears" aria-hidden="true"></i>
+                                        <span>Mechanics Lab</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location hod" data-location="HOD Cabin" data-category="office">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-user-tie" aria-hidden="true"></i>
+                                        <span>HOD Cabin</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location store" data-location="Store Room" data-category="other">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-box" aria-hidden="true"></i>
+                                        <span>Store Room</span>
+                                    </button>
+
+                                    <!-- LEFT SIDE (West Wing) -->
+                                    <button type="button" class="floor-location admin" data-location="Admin Office" data-category="office">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-building-user" aria-hidden="true"></i>
+                                        <span>Admin Office</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location entrance" data-location="Main Entrance" data-category="common">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-door-open" aria-hidden="true"></i>
+                                        <span>Main Entrance</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location assembly" data-location="Assembly Area" data-category="common">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-people-group" aria-hidden="true"></i>
+                                        <span>Assembly Area</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location principal" data-location="Principal Cabin" data-category="office">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-user-shield" aria-hidden="true"></i>
+                                        <span>Principal Cabin</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location commonroom" data-location="Common Room" data-category="common">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-users" aria-hidden="true"></i>
+                                        <span>Common Room</span>
+                                    </button>
+
+                                    <!-- CENTER AREA -->
+                                    <div class="common-area" id="groundCentralArea">
+                                        <i class="fa-solid fa-tree" aria-hidden="true"></i>
+                                        <strong>Central Open Courtyard</strong>
+                                        <span>Common Student Assembly &amp; Green Quad</span>
+                                    </div>
+
+                                    <!-- RIGHT SIDE (East Wing) -->
+                                    <button type="button" class="floor-location etc" data-location="ETC Lab" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-microchip" aria-hidden="true"></i>
+                                        <span>ETC Lab</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location shop" data-location="Shop" data-category="common">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                                        <span>Shop</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location darklab" data-location="Dark Room Lab" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-camera" aria-hidden="true"></i>
+                                        <span>Dark Room Lab</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location dronelab" data-location="Drone Lab" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-helicopter" aria-hidden="true"></i>
+                                        <span>Drone Lab</span>
+                                    </button>
+
+                                    <!-- BOTTOM ROOMS (South Wing) -->
+                                    <button type="button" class="floor-location c1" data-location="C1" data-category="classroom">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-chalkboard" aria-hidden="true"></i>
+                                        <span>C1</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location c2" data-location="C2" data-category="classroom">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-chalkboard" aria-hidden="true"></i>
+                                        <span>C2</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location lab3" data-location="Lab 3" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-vial" aria-hidden="true"></i>
+                                        <span>Lab 3</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location lab2" data-location="Lab 2" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-vial" aria-hidden="true"></i>
+                                        <span>Lab 2</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location lab1" data-location="Lab 1" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-vial" aria-hidden="true"></i>
+                                        <span>Lab 1</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location arvr" data-location="AR/VR Lab" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-vr-cardboard" aria-hidden="true"></i>
+                                        <span>AR/VR Lab</span>
+                                    </button>
+
+                                    <!-- STAIRS -->
+                                    <button type="button" class="floor-location ground-stairs-left" data-location="Ground Floor Stairs Left" data-category="stairs">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-stairs" aria-hidden="true"></i>
+                                        <span>West Stairs</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location ground-stairs-right" data-location="Ground Floor Stairs Right" data-category="stairs">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-stairs" aria-hidden="true"></i>
+                                        <span>East Stairs</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- =================================
+                                 FIRST FLOOR MAP (L01)
+                            ================================== -->
+                            <div class="floor-map" data-floor="first" id="floorMapFirst" role="tabpanel">
+                                <div class="floor-map-header">
+                                    <div class="floor-badge-container">
+                                        <span class="level-indicator">LEVEL 01</span>
+                                        <h3>First Floor Plan</h3>
+                                        <p class="floor-subtitle">Computer Science Labs, AIML Center, Placement Cell &amp; Lecture Halls</p>
+                                    </div>
+                                    <div class="floor-icon-badge" aria-hidden="true">
+                                        <i class="fa-solid fa-stairs"></i>
+                                    </div>
+                                </div>
+
+                                <div class="interactive-floor" id="firstInteractiveFloor">
+                                    <!-- Compass -->
+                                    <div class="map-compass" aria-hidden="true">
+                                        <span class="compass-n">N</span>
+                                        <i class="fa-solid fa-location-arrow"></i>
+                                    </div>
+
+                                    <!-- Hallway Corridors Visual Overlay -->
+                                    <div class="hallway-corridor hallway-north" aria-hidden="true">
+                                        <span>North Gallery</span>
+                                    </div>
+                                    <div class="hallway-corridor hallway-south" aria-hidden="true">
+                                        <span>South Gallery</span>
+                                    </div>
+                                    <div class="hallway-corridor hallway-west" aria-hidden="true">
+                                        <span>West Gallery</span>
+                                    </div>
+                                    <div class="hallway-corridor hallway-east" aria-hidden="true">
+                                        <span>East Gallery</span>
+                                    </div>
+
+                                    <!-- SVG ROUTE LAYER -->
+                                    <svg class="floor-route-svg" id="svgFirst" aria-hidden="true"></svg>
+
+                                    <!-- TOP ROOMS (North Wing) -->
+                                    <button type="button" class="floor-location computerlab" data-location="Computer Lab" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-computer" aria-hidden="true"></i>
+                                        <span>Computer Lab</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location examsection" data-location="Exam Section" data-category="office">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-file-circle-check" aria-hidden="true"></i>
+                                        <span>Exam Section</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location placement" data-location="Placement Cell" data-category="office">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-briefcase" aria-hidden="true"></i>
+                                        <span>Placement Cell</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location ug19" data-location="UG 19" data-category="classroom">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-door-closed" aria-hidden="true"></i>
+                                        <span>UG 19</span>
+                                    </button>
+
+                                    <!-- RIGHT SIDE (East Wing) -->
+                                    <button type="button" class="floor-location ug18" data-location="UG 18" data-category="classroom">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-door-closed" aria-hidden="true"></i>
+                                        <span>UG 18</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location ug16" data-location="UG 16" data-category="classroom">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-door-closed" aria-hidden="true"></i>
+                                        <span>UG 16</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location ug15lab" data-location="UG 15 Lab" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-flask" aria-hidden="true"></i>
+                                        <span>UG 15 Lab</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location roomc11" data-location="Room C11" data-category="classroom">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-chalkboard" aria-hidden="true"></i>
+                                        <span>Room C11</span>
+                                    </button>
+
+                                    <!-- CENTER -->
+                                    <div class="courtyard" id="firstCentralArea">
+                                        <i class="fa-solid fa-building-columns" aria-hidden="true"></i>
+                                        <strong>Atrium Gallery</strong>
+                                        <span>Level 01 Open Balcony</span>
+                                    </div>
+
+                                    <button type="button" class="floor-location lift" data-location="Lift" data-category="stairs">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-elevator" aria-hidden="true"></i>
+                                        <span>Lift</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location itlab" data-location="IT Lab" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-laptop-code" aria-hidden="true"></i>
+                                        <span>IT Lab</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location mmshall" data-location="MMS Hall" data-category="common">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-person-chalkboard" aria-hidden="true"></i>
+                                        <span>MMS Hall</span>
+                                    </button>
+
+                                    <!-- BOTTOM ROOMS (South Wing) -->
+                                    <button type="button" class="floor-location aiml14" data-location="AIML Lab 14" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-robot" aria-hidden="true"></i>
+                                        <span>AIML Lab 14</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location aiml15" data-location="AIML Lab 15" data-category="lab">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-robot" aria-hidden="true"></i>
+                                        <span>AIML Lab 15</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location cese" data-location="CESE" data-category="classroom">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-door-closed" aria-hidden="true"></i>
+                                        <span>CESE</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location cete" data-location="CETE" data-category="classroom">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-door-closed" aria-hidden="true"></i>
+                                        <span>CETE</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location ug08" data-location="UG 08" data-category="classroom">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-door-closed" aria-hidden="true"></i>
+                                        <span>UG 08</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location ug09" data-location="UG 09" data-category="classroom">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-door-closed" aria-hidden="true"></i>
+                                        <span>UG 09</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location drawing" data-location="Drawing Room" data-category="classroom">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-pencil" aria-hidden="true"></i>
+                                        <span>Drawing Room</span>
+                                    </button>
+
+                                    <!-- STAIRS -->
+                                    <button type="button" class="floor-location first-stairs-top" data-location="First Floor Stairs Top" data-category="stairs">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-stairs" aria-hidden="true"></i>
+                                        <span>West Stairs</span>
+                                    </button>
+
+                                    <button type="button" class="floor-location first-stairs-right" data-location="First Floor Stairs Right" data-category="stairs">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <i class="fa-solid fa-stairs" aria-hidden="true"></i>
+                                        <span>East Stairs</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROUTE RESULT & STEP-BY-STEP DIRECTIONS -->
+                <div class="route-result" id="routeResult" aria-live="polite">
+                    <div class="route-empty">
+                        <div class="route-empty-icon" aria-hidden="true">
+                            <i class="fa-solid fa-route"></i>
+                        </div>
+                        <h3>Ready to Navigate</h3>
+                        <p>
+                            Select a starting location and destination above, or click any room on the map to generate corridor walking directions.
+                        </p>
+                        <div class="route-empty-hint">
+                            <span><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Tip: Distance and time are calculated proportionally from the schematic corridor path.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================
+                 LOCATIONS DIRECTORY SECTION
+            ====================================== -->
+            <section class="locations-section" id="locations">
+                <div class="section-heading center">
+                    <span class="section-label">
+                        <i class="fa-solid fa-list-check" aria-hidden="true"></i> Campus Directory
+                    </span>
+                    <h2>Browse All Locations</h2>
+                    <p>
+                        Search and filter every classroom, laboratory, office, and facility across both floors. Select any room to inspect details or start routing.
+                    </p>
+                </div>
+
+                <!-- SEARCH & FILTERS -->
+                <div class="directory-toolbar">
+                    <div class="directory-controls-row">
+                        <div class="directory-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <label for="directorySearchInput" class="sr-only">Filter rooms by name, description, wing, or floor</label>
+                            <input type="search" id="directorySearchInput" placeholder="Search by room name, keyword, wing, or floor...">
+                        </div>
+
+                        <div class="directory-floor-wrap">
+                            <label for="directoryFloorFilter" class="sr-only">Filter by floor</label>
+                            <select id="directoryFloorFilter">
+                                <option value="all">All Floors</option>
+                                <option value="ground">Ground Floor (L00)</option>
+                                <option value="first">First Floor (L01)</option>
+                            </select>
+                        </div>
+
+                        <button type="button" class="directory-clear-btn" id="directoryClearBtn" hidden>
+                            <i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i>
+                            <span>Clear Filters</span>
+                        </button>
+                    </div>
+
+                    <div class="location-filter" role="group" aria-label="Filter locations by category">
+                        <button type="button" class="location-filter-btn active" data-filter="all">All</button>
+                        <button type="button" class="location-filter-btn" data-filter="lab"><i class="fa-solid fa-flask" aria-hidden="true"></i> Labs</button>
+                        <button type="button" class="location-filter-btn" data-filter="classroom"><i class="fa-solid fa-chalkboard" aria-hidden="true"></i> Classrooms</button>
+                        <button type="button" class="location-filter-btn" data-filter="office"><i class="fa-solid fa-building-user" aria-hidden="true"></i> Offices</button>
+                        <button type="button" class="location-filter-btn" data-filter="common"><i class="fa-solid fa-users" aria-hidden="true"></i> Common Areas</button>
+                        <button type="button" class="location-filter-btn" data-filter="stairs"><i class="fa-solid fa-stairs" aria-hidden="true"></i> Stairs &amp; Lift</button>
+                        <button type="button" class="location-filter-btn" data-filter="other"><i class="fa-solid fa-box" aria-hidden="true"></i> Other</button>
+                    </div>
+
+                    <div class="directory-meta-row">
+                        <span id="directoryCount" aria-live="polite">Showing 44 of 44 locations</span>
+                    </div>
+                </div>
+
+                <!-- LOCATION CARDS DYNAMIC GRID -->
+                <div class="location-grid" id="locationGrid">
+                    <!-- Dynamically populated via script.js -->
+                </div>
+            </section>
+
+            <!-- =====================================
+                 ABOUT SECTION
+            ====================================== -->
+            <section class="about-section" id="about">
+                <div class="about-content">
+                    <span class="section-label">
+                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i> About ARMIET
+                    </span>
+                    <h2>Alamuri Ratnamala Institute of <span>Engineering &amp; Technology</span></h2>
+                    <p>
+                        <strong>ARMIET</strong>, established under the Koti Vidya Charitable Trust, is an engineering institution affiliated with the University of Mumbai and approved by AICTE, New Delhi &amp; DTE Maharashtra (DTE Code: 3219).
+                    </p>
+                    <p>
+                        <strong>CampusConnect</strong> helps students, faculty, visiting examiners, recruiters, and guests navigate classrooms, research labs, and offices across both campus floors.
+                    </p>
+
+                    <div class="about-features-list">
+                        <div class="about-feature-item">
+                            <div class="feature-icon" aria-hidden="true"><i class="fa-solid fa-diamond-turn-right"></i></div>
+                            <div>
+                                <strong>Corridor-Graph Pathfinding</strong>
+                                <p>Calculates shortest paths along hallway corridors and staircases instead of direct straight lines.</p>
+                            </div>
+                        </div>
+                        <div class="about-feature-item">
+                            <div class="feature-icon" aria-hidden="true"><i class="fa-solid fa-stairs"></i></div>
+                            <div>
+                                <strong>Two-Floor Navigation</strong>
+                                <p>Connects Ground Floor (L00) and First Floor (L01) via West and East staircases, with elevator preference support.</p>
+                            </div>
+                        </div>
+                        <div class="about-feature-item">
+                            <div class="feature-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div>
+                                <strong>Backend-Ready Administration</strong>
+                                <p>Room editing, occupancy updates, and announcements are gated behind real server-side authentication when connected.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="about-stats">
+                        <div class="stat-card">
+                            <strong>2</strong>
+                            <span>Campus Floors</span>
+                        </div>
+                        <div class="stat-card">
+                            <strong id="statRoomCount">44</strong>
+                            <span>Mapped Rooms</span>
+                        </div>
+                        <div class="stat-card">
+                            <strong>3219</strong>
+                            <span>DTE Code</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="about-visual">
+                    <div class="about-card">
+                        <span class="about-card-badge">EST. 2008</span>
+                        <img src="armiet-emblem.png" alt="ARMIET Emblem" class="about-card-emblem" data-brand-fallback="emblem">
+                        <h3>ARMIET Smart Wayfinding</h3>
+                        <p>
+                            A clear, responsive campus directory and interactive floor map built for fast everyday navigation.
+                        </p>
+                        <div class="about-card-metrics">
+                            <div>
+                                <small>Campus Location</small>
+                                <span>Shahapur, Thane</span>
+                            </div>
+                            <div>
+                                <small>Affiliated To</small>
+                                <span>University of Mumbai</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- =====================================
+             FOOTER
+        ====================================== -->
+        <footer>
+            <div class="footer-container">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <img src="armiet-logo.png" alt="ARMIET Logo" class="armiet-footer-logo" data-brand-fallback="logo">
+                        <div>
+                            <strong>CampusConnect</strong>
+                            <span>ARMIET Smart Campus Navigation</span>
+                        </div>
+                    </div>
+                    <p class="footer-tagline">
+                        Alamuri Ratnamala Institute of Engineering &amp; Technology<br>
+                        A.S. Rao Nagar, Vill: Sapgaon, Tal: Shahapur, Dist: Thane - 421 601, Maharashtra, India.
+                    </p>
+                    <div class="footer-accreditations">
+                        <span><i class="fa-solid fa-award" aria-hidden="true"></i> Approved by AICTE, New Delhi</span>
+                        <span><i class="fa-solid fa-building-columns" aria-hidden="true"></i> Affiliated to University of Mumbai</span>
+                    </div>
+                </div>
+
+                <div class="footer-links-group">
+                    <div class="footer-col">
+                        <h4>Navigation</h4>
+                        <a href="#home">Home</a>
+                        <a href="#map">Interactive Map</a>
+                        <a href="#locations">Campus Directory</a>
+                        <a href="#about">About ARMIET</a>
+                        <a href="#admin" id="footerAdminLink"><i class="fa-solid fa-lock" aria-hidden="true"></i> Admin Portal</a>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Popular Destinations</h4>
+                        <a href="#map" data-quick-nav="AIML Lab 14">AIML Lab 14</a>
+                        <a href="#map" data-quick-nav="AR/VR Lab">AR/VR Lab</a>
+                        <a href="#map" data-quick-nav="Drone Lab">Drone Lab</a>
+                        <a href="#map" data-quick-nav="Computer Lab">Computer Lab</a>
+                        <a href="#map" data-quick-nav="Admin Office">Admin Office</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 CampusConnect &bull; ARMIET Smart Navigation Project.</p>
+                <div class="footer-badges">
+                    <span><i class="fa-solid fa-compass" aria-hidden="true"></i> Two-Floor Wayfinding</span>
+                    <span><i class="fa-solid fa-shield" aria-hidden="true"></i> DTE Code 3219</span>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- =====================================
+         ADMIN PORTAL DEDICATED VIEW
+         (Only accessible with verified server session)
+    ====================================== -->
+    <div class="admin-portal-wrapper" id="adminPortalWrapper" style="display: none;" aria-hidden="true">
+        <header class="admin-topbar">
+            <div class="admin-brand">
+                <img src="armiet-logo.png" alt="ARMIET Logo" class="admin-logo-img" data-brand-fallback="logo">
+                <div class="admin-brand-text">
+                    <h2>ARMIET Admin Portal</h2>
+                    <span>Room Management &amp; Wayfinding Controls</span>
+                </div>
+            </div>
+
+            <div class="admin-user-controls">
+                <div class="admin-badge-indicator">
+                    <span class="admin-live-pulse" aria-hidden="true"></span>
+                    <span>Signed in: <strong id="adminUserLabel">Administrator</strong></span>
+                </div>
+                <button class="admin-exit-btn" id="adminExitBtn" type="button" title="Back to Campus Map">
+                    <i class="fa-solid fa-map" aria-hidden="true"></i>
+                    <span>View Map</span>
+                </button>
+                <button class="admin-logout-btn" id="adminLogoutBtn" type="button" title="Log out from Admin">
+                    <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="admin-body">
+            <!-- ADMIN SIDEBAR -->
+            <aside class="admin-sidebar" aria-label="Admin navigation">
+                <nav class="admin-menu">
+                    <button type="button" class="admin-nav-item active" data-tab="overview">
+                        <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+                        <span>Overview</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="locations">
+                        <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+                        <span>Manage Rooms</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="sequence">
+                        <i class="fa-solid fa-arrow-down-1-9" aria-hidden="true"></i>
+                        <span>Class Sequence</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="notices">
+                        <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+                        <span>Announcements</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="status">
+                        <i class="fa-solid fa-toggle-on" aria-hidden="true"></i>
+                        <span>Room Occupancy</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="settings">
+                        <i class="fa-solid fa-database" aria-hidden="true"></i>
+                        <span>Backup &amp; Reset</span>
+                    </button>
+                </nav>
+
+                <div class="admin-sidebar-footer">
+                    <div class="admin-armiet-card">
+                        <img src="armiet-emblem.png" alt="ARMIET" class="admin-card-emblem" data-brand-fallback="emblem">
+                        <small>ARMIET Shahapur</small>
+                        <strong>CampusConnect Admin</strong>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ADMIN CONTENT VIEWPORT -->
+            <main class="admin-tab-viewport">
+
+                <!-- 1. OVERVIEW TAB -->
+                <section class="admin-tab-pane active" id="tabOverview">
+                    <div class="tab-header">
+                        <div>
+                            <h3>Dashboard Overview</h3>
+                            <p>Summary of mapped rooms, availability states, and floor distribution.</p>
+                        </div>
+                        <button type="button" class="admin-btn-primary" id="btnQuickAddRoom">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                            <span>Add New Room</span>
+                        </button>
+                    </div>
+
+                    <div class="admin-kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-icon blue" aria-hidden="true"><i class="fa-solid fa-door-open"></i></div>
+                            <div>
+                                <span class="kpi-label">Total Rooms</span>
+                                <strong class="kpi-value" id="kpiTotalRooms">44</strong>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon green" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></div>
+                            <div>
+                                <span class="kpi-label">Available</span>
+                                <strong class="kpi-value" id="kpiAvailableRooms">40</strong>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon orange" aria-hidden="true"><i class="fa-solid fa-clock"></i></div>
+                            <div>
+                                <span class="kpi-label">In Class</span>
+                                <strong class="kpi-value" id="kpiOccupiedRooms">3</strong>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon red" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <div>
+                                <span class="kpi-label">Maintenance</span>
+                                <strong class="kpi-value" id="kpiMaintenanceRooms">1</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-dashboard-split">
+                        <div class="admin-panel-card">
+                            <h4><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Rooms by Floor</h4>
+                            <div class="floor-breakdown-list">
+                                <div class="breakdown-row">
+                                    <span>Ground Floor (L00)</span>
+                                    <strong id="kpiGroundCount">24 Rooms</strong>
+                                </div>
+                                <div class="breakdown-bar">
+                                    <div class="bar-fill" id="barGroundFill" style="width: 55%;"></div>
+                                </div>
+                                <div class="breakdown-row" style="margin-top: 16px;">
+                                    <span>First Floor (L01)</span>
+                                    <strong id="kpiFirstCount">20 Rooms</strong>
+                                </div>
+                                <div class="breakdown-bar">
+                                    <div class="bar-fill slate" id="barFirstFill" style="width: 45%;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="admin-panel-card">
+                            <h4><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Most Viewed Rooms (This Browser)</h4>
+                            <ul class="popular-rooms-list" id="adminPopularRoomsList">
+                                <!-- Populated from tracked local clicks -->
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. LOCATIONS MANAGEMENT TAB -->
+                <section class="admin-tab-pane" id="tabLocations">
+                    <div class="tab-header">
+                        <div>
+                            <h3>Room Management</h3>
+                            <p>Add, edit, reorder, or remove rooms in the campus navigation database.</p>
+                        </div>
+                        <div class="header-action-group">
+                            <button type="button" class="admin-btn-secondary" id="btnGoToSequence">
+                                <i class="fa-solid fa-arrow-down-1-9" aria-hidden="true"></i>
+                                <span>Class Sequence</span>
+                            </button>
+                            <button type="button" class="admin-btn-primary" id="btnAddNewLocation">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                <span>Add New Room</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-controls-bar">
+                        <div class="admin-search-input-wrap">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <label for="adminRoomSearch" class="sr-only">Filter rooms</label>
+                            <input type="search" id="adminRoomSearch" placeholder="Filter by room name, wing, or description...">
+                        </div>
+                        <div class="admin-table-filters">
+                            <select id="adminFloorFilter" aria-label="Filter by floor">
+                                <option value="all">All Floors</option>
+                                <option value="ground">Ground Floor (L00)</option>
+                                <option value="first">First Floor (L01)</option>
+                            </select>
+                            <select id="adminCategoryFilter" aria-label="Filter by category">
+                                <option value="all">All Categories</option>
+                                <option value="classroom">Classrooms</option>
+                                <option value="lab">Laboratories</option>
+                                <option value="office">Offices</option>
+                                <option value="common">Common Areas</option>
+                                <option value="stairs">Stairs &amp; Lift</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="admin-table-container">
+                        <table class="admin-table" id="adminLocationsTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 64px;">Seq</th>
+                                    <th>Room Name</th>
+                                    <th>Floor</th>
+                                    <th>Category</th>
+                                    <th>Wing &amp; Corridor</th>
+                                    <th>Status</th>
+                                    <th style="min-width: 170px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 3. CLASS SEQUENCE TAB -->
+                <section class="admin-tab-pane" id="tabSequence">
+                    <div class="tab-header">
+                        <div>
+                            <h3>Class Sequence Management</h3>
+                            <p>Reorder classrooms or campus locations using move buttons, sequence numbers, or drag and drop.</p>
+                        </div>
+                        <div class="header-action-group">
+                            <button type="button" class="admin-btn-secondary" id="btnResetClassSequence">
+                                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                                <span>Reset Order</span>
+                            </button>
+                            <button type="button" class="admin-btn-primary" id="btnSaveClassSequence">
+                                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                                <span>Save Sequence</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="sequence-toolbar">
+                        <div class="admin-search-input-wrap">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <label for="adminSequenceSearch" class="sr-only">Filter sequence items</label>
+                            <input type="search" id="adminSequenceSearch" placeholder="Filter by room name or wing...">
+                        </div>
+                        <div class="admin-table-filters">
+                            <select id="adminSequenceScope" aria-label="Sequence scope">
+                                <option value="classrooms">Classrooms Only</option>
+                                <option value="all">All Locations</option>
+                                <option value="ground">Ground Floor Classrooms</option>
+                                <option value="first">First Floor Classrooms</option>
+                            </select>
+                            <button type="button" class="admin-btn-secondary" id="btnSequenceAddClass">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                <span>Add Class</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="sequence-tip-banner">
+                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                        <span>Order updates synchronize immediately across the Campus Directory and Admin Console.</span>
+                    </div>
+
+                    <div class="sequence-list-container" id="adminSequenceList">
+                        <!-- Populated dynamically -->
+                    </div>
+                </section>
+
+                <!-- 4. CAMPUS ANNOUNCEMENTS TAB -->
+                <section class="admin-tab-pane" id="tabNotices">
+                    <div class="tab-header">
+                        <div>
+                            <h3>Campus Announcements</h3>
+                            <p>Publish, activate, archive, or remove notice banners shown on the navigation page.</p>
+                        </div>
+                    </div>
+
+                    <div class="notice-composer-card">
+                        <h4><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> New Announcement</h4>
+                        <div class="form-group" style="margin-top: 14px;">
+                            <label for="noticeTextInput">Notice Content *</label>
+                            <textarea id="noticeTextInput" rows="3" maxlength="300" placeholder="e.g. Annual Technical Symposium in progress in MMS Hall."></textarea>
+                            <small class="field-hint" id="noticeCharHint">0 / 300 characters</small>
+                        </div>
+                        <div class="notice-composer-actions">
+                            <label class="checkbox-label" for="noticeActiveCheck">
+                                <input type="checkbox" id="noticeActiveCheck" checked>
+                                <span>Display as active top banner immediately</span>
+                            </label>
+                            <button type="button" class="admin-btn-primary" id="btnPublishNotice">
+                                <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+                                <span>Publish Notice</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="admin-panel-card" style="margin-top: 24px;">
+                        <h4><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Published Notices</h4>
+                        <div class="notices-list" id="adminNoticesList">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. ROOM OCCUPANCY TAB -->
+                <section class="admin-tab-pane" id="tabStatus">
+                    <div class="tab-header">
+                        <div>
+                            <h3>Room Occupancy &amp; Status</h3>
+                            <p>Update availability status between Available, In Class, and Maintenance.</p>
+                        </div>
+                    </div>
+
+                    <div class="table-controls-bar">
+                        <div class="admin-search-input-wrap">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <label for="adminStatusSearch" class="sr-only">Filter rooms by name</label>
+                            <input type="search" id="adminStatusSearch" placeholder="Search rooms by name or wing...">
+                        </div>
+                        <div class="admin-table-filters">
+                            <select id="adminStatusFloorFilter" aria-label="Filter occupancy by floor">
+                                <option value="all">All Floors</option>
+                                <option value="ground">Ground Floor (L00)</option>
+                                <option value="first">First Floor (L01)</option>
+                            </select>
+                            <select id="adminStatusStateFilter" aria-label="Filter occupancy by state">
+                                <option value="all">All Statuses</option>
+                                <option value="available">Available</option>
+                                <option value="occupied">In Class</option>
+                                <option value="maintenance">Maintenance</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="status-grid" id="adminStatusGrid">
+                        <!-- Populated dynamically -->
+                    </div>
+                </section>
+
+                <!-- 6. BACKUP & RESET TAB -->
+                <section class="admin-tab-pane" id="tabSettings">
+                    <div class="tab-header">
+                        <div>
+                            <h3>Data Backup &amp; Reset</h3>
+                            <p>Export campus configuration as JSON, import validated JSON files, or restore default ARMIET data.</p>
+                        </div>
+                    </div>
+
+                    <div class="backup-grid">
+                        <div class="backup-card">
+                            <i class="fa-solid fa-file-export backup-icon" aria-hidden="true"></i>
+                            <h4>Export Configuration</h4>
+                            <p>Download the current locations list as a structured JSON backup file.</p>
+                            <button type="button" class="admin-btn-secondary" id="btnExportJson">
+                                <i class="fa-solid fa-download" aria-hidden="true"></i>
+                                <span>Export JSON</span>
+                            </button>
+                        </div>
+
+                        <div class="backup-card">
+                            <i class="fa-solid fa-file-import backup-icon" aria-hidden="true"></i>
+                            <h4>Import Configuration</h4>
+                            <p>Upload a valid CampusConnect JSON file. Schema and duplicate checks run before applying.</p>
+                            <input type="file" id="importJsonFileInput" accept=".json,application/json" style="display: none;">
+                            <button type="button" class="admin-btn-secondary" id="btnImportJson">
+                                <i class="fa-solid fa-upload" aria-hidden="true"></i>
+                                <span>Import JSON</span>
+                            </button>
+                        </div>
+
+                        <div class="backup-card danger-card">
+                            <i class="fa-solid fa-triangle-exclamation backup-icon danger" aria-hidden="true"></i>
+                            <h4>Reset Configuration</h4>
+                            <p>Revert all edits, custom rooms, and status overrides to the default 44 ARMIET rooms.</p>
+                            <button type="button" class="admin-btn-danger" id="btnResetDefaults">
+                                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                                <span>Restore 44 Defaults</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- =====================================
+         ADMIN LOGIN MODAL (NO DEFAULT CREDENTIALS / NO DEMO BYPASS)
+    ====================================== -->
+    <div class="admin-login-backdrop" id="adminLoginModal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="adminLoginHeading" aria-hidden="true">
+        <div class="admin-login-card">
+            <button class="modal-close-btn" id="closeLoginModalBtn" type="button" aria-label="Close sign-in dialog">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+
+            <div class="login-header">
+                <img src="armiet-emblem.png" alt="ARMIET Emblem" class="login-emblem" data-brand-fallback="emblem">
+                <h3 id="adminLoginHeading">Administrator Sign In</h3>
+                <p>Server-side authentication is required to modify campus data.</p>
+            </div>
+
+            <div class="auth-notice-box" id="authNoticeBox" role="note">
+                <i class="fa-solid fa-server" aria-hidden="true"></i>
+                <div>
+                    <strong id="authNoticeTitle">Backend authentication not connected</strong>
+                    <p id="authNoticeText">Start the server with <code>node server/server.js</code> and open <code>http://127.0.0.1:3000</code> to sign in securely.</p>
+                </div>
+            </div>
+
+            <form id="adminLoginForm" novalidate>
+                <div class="form-group">
+                    <label for="adminUsername">
+                        <i class="fa-solid fa-user" aria-hidden="true"></i> Username
+                    </label>
+                    <input type="text" id="adminUsername" name="username" placeholder="Enter administrator username" autocomplete="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="adminPassword">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i> Password
+                    </label>
+                    <input type="password" id="adminPassword" name="password" placeholder="Enter administrator password" autocomplete="current-password" required>
+                </div>
+
+                <div class="form-error-banner" id="adminLoginStatus" role="alert" hidden></div>
+
+                <div class="form-actions">
+                    <button type="submit" class="admin-btn-primary btn-block" id="btnLoginSubmit">
+                        <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+                        <span>Sign In</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================
+         ADD / EDIT LOCATION MODAL
+    ====================================== -->
+    <div class="room-modal-backdrop" id="locationEditModalBackdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="editModalHeading" aria-hidden="true">
+        <div class="room-modal location-edit-modal">
+            <button class="modal-close-btn" id="closeLocationEditBtn" type="button" aria-label="Close room form">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+
+            <div class="modal-header">
+                <div class="modal-icon-badge" id="editModalIconPreview" aria-hidden="true">
+                    <i class="fa-solid fa-flask"></i>
+                </div>
+                <div class="modal-title-wrap">
+                    <div class="modal-tags">
+                        <span class="modal-tag category-tag" id="editModalActionTitle">Add / Edit Room</span>
+                    </div>
+                    <h3 id="editModalHeading">Location Details</h3>
+                </div>
+            </div>
+
+            <form id="locationEditForm" class="location-edit-form" novalidate>
+                <input type="hidden" id="editOriginalName">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editLocationName">Room Name *</label>
+                        <input type="text" id="editLocationName" placeholder="e.g. IoT Innovation Lab or C10" maxlength="60" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editLocationFloor">Floor Level *</label>
+                        <select id="editLocationFloor" required>
+                            <option value="ground">Ground Floor (Level 00)</option>
+                            <option value="first">First Floor (Level 01)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editLocationCategory">Category *</label>
+                        <select id="editLocationCategory" required>
+                            <option value="classroom">Classroom / Lecture Hall</option>
+                            <option value="lab">Laboratory</option>
+                            <option value="office">Faculty / Admin Office</option>
+                            <option value="common">Common Area / Facility</option>
+                            <option value="stairs">Staircase / Elevator</option>
+                            <option value="other">Other / Campus Facility</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editLocationWing">Wing Position</label>
+                        <select id="editLocationWing">
+                            <option value="North Wing">North Wing</option>
+                            <option value="South Wing">South Wing</option>
+                            <option value="West Wing">West Wing</option>
+                            <option value="East Wing">East Wing</option>
+                            <option value="Central Core">Central Core</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editLocationDoorSide">Corridor Attachment</label>
+                        <select id="editLocationDoorSide">
+                            <option value="north">North Corridor</option>
+                            <option value="south">South Corridor</option>
+                            <option value="west">West Hallway</option>
+                            <option value="east">East Hallway</option>
+                            <option value="center">Central Atrium</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editLocationIcon">Icon</label>
+                        <select id="editLocationIcon">
+                            <option value="fa-chalkboard">Chalkboard (Classroom)</option>
+                            <option value="fa-chalkboard-user">Lecture Hall</option>
+                            <option value="fa-flask">Flask (Science / Lab)</option>
+                            <option value="fa-vial">Vial (Lab)</option>
+                            <option value="fa-atom">Atom (Physics)</option>
+                            <option value="fa-bolt">Bolt (Electrical)</option>
+                            <option value="fa-gears">Gears (Mechanics)</option>
+                            <option value="fa-computer">Computer</option>
+                            <option value="fa-laptop-code">Laptop Code (IT)</option>
+                            <option value="fa-robot">Robot (AIML)</option>
+                            <option value="fa-vr-cardboard">VR Headset (AR/VR)</option>
+                            <option value="fa-helicopter">Drone</option>
+                            <option value="fa-language">Language</option>
+                            <option value="fa-building-user">Admin Office</option>
+                            <option value="fa-user-tie">Faculty / HOD</option>
+                            <option value="fa-briefcase">Placement Cell</option>
+                            <option value="fa-book">Library</option>
+                            <option value="fa-users">Common Room</option>
+                            <option value="fa-people-group">Assembly Area</option>
+                            <option value="fa-box">Store Room</option>
+                            <option value="fa-door-open">Entrance</option>
+                            <option value="fa-door-closed">Room / Hall</option>
+                            <option value="fa-pencil">Drawing Room</option>
+                            <option value="fa-camera">Dark Room</option>
+                            <option value="fa-cart-shopping">Campus Shop</option>
+                            <option value="fa-microchip">Microchip (ETC)</option>
+                            <option value="fa-file-circle-check">Exam Section</option>
+                            <option value="fa-person-chalkboard">Seminar Hall</option>
+                            <option value="fa-stairs">Stairs</option>
+                            <option value="fa-elevator">Elevator / Lift</option>
+                            <option value="fa-user-shield">Principal / Security</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editLocationDesc">Description &amp; Purpose</label>
+                    <textarea id="editLocationDesc" rows="2" maxlength="300" placeholder="Brief details about equipment, capacity, and student access..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="editLocationStatus">Occupancy Status</label>
+                    <select id="editLocationStatus">
+                        <option value="available">Available / Open</option>
+                        <option value="occupied">In Class / Occupied</option>
+                        <option value="maintenance">Under Maintenance</option>
+                    </select>
+                </div>
+
+                <div class="form-error-banner" id="editFormError" role="alert" hidden></div>
+
+                <div class="modal-actions modal-actions-row">
+                    <button type="submit" class="admin-btn-primary" id="btnSaveLocation">
+                        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                        <span>Save Location</span>
+                    </button>
+                    <button type="button" class="admin-btn-secondary" id="btnCancelEditLocation">
+                        <span>Cancel</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================
+         ROOM DETAILS MODAL (PUBLIC)
+    ====================================== -->
+    <div class="room-modal-backdrop" id="roomModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalName" aria-hidden="true">
+        <div class="room-modal" id="roomModal">
+            <button class="modal-close-btn" id="modalCloseBtn" type="button" aria-label="Close room details">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+
+            <div class="modal-header">
+                <div class="modal-icon-badge" id="modalIcon" aria-hidden="true">
+                    <i class="fa-solid fa-flask"></i>
+                </div>
+                <div class="modal-title-wrap">
+                    <div class="modal-tags">
+                        <span class="modal-tag category-tag" id="modalCategory">Laboratory</span>
+                        <span class="modal-tag floor-tag" id="modalFloor">Ground Floor</span>
+                        <span class="modal-tag status-badge-inline" id="modalStatusBadge">Available</span>
+                    </div>
+                    <h3 id="modalName">Chemistry Lab</h3>
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <p class="modal-desc" id="modalDesc">
+                    Equipped for applied chemistry, qualitative analysis, and titration experiments.
+                </p>
+
+                <div class="modal-meta-grid">
+                    <div class="meta-item">
+                        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                        <div>
+                            <small>Floor</small>
+                            <span id="modalFloorMeta">Ground Floor (L00)</span>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
+                        <div>
+                            <small>Wing</small>
+                            <span id="modalWing">North Wing</span>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fa-solid fa-stairs" aria-hidden="true"></i>
+                        <div>
+                            <small>Nearest Stairs</small>
+                            <span id="modalStairs">West Stairs</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="modal-btn btn-start" id="modalSetStart">
+                    <i class="fa-solid fa-person-walking" aria-hidden="true"></i>
+                    <span>Set as Starting Point</span>
+                </button>
+                <button type="button" class="modal-btn btn-dest" id="modalSetDest">
+                    <i class="fa-solid fa-diamond-turn-right" aria-hidden="true"></i>
+                    <span>Set as Destination</span>
+                </button>
+                <button type="button" class="modal-btn btn-from-entrance" id="modalRouteFromEntrance">
+                    <i class="fa-solid fa-door-open" aria-hidden="true"></i>
+                    <span>Route from Main Entrance</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================
+         CONFIRMATION MODAL (Replaces native confirm)
+    ====================================== -->
+    <div class="room-modal-backdrop" id="confirmModalBackdrop" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalMessage" aria-hidden="true">
+        <div class="room-modal confirm-modal">
+            <button class="modal-close-btn" id="confirmModalCloseBtn" type="button" aria-label="Close confirmation dialog">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+            <div class="confirm-modal-body">
+                <div class="confirm-icon-wrap" aria-hidden="true">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 id="confirmModalTitle">Confirm Action</h3>
+                <p id="confirmModalMessage">Are you sure you want to continue?</p>
+            </div>
+            <div class="modal-actions modal-actions-row">
+                <button type="button" class="admin-btn-danger" id="confirmModalConfirmBtn">Confirm</button>
+                <button type="button" class="admin-btn-secondary" id="confirmModalCancelBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast-notification" id="toast" role="status" aria-live="polite">
+        <i class="fa-solid fa-circle-check toast-icon" aria-hidden="true"></i>
+        <span class="toast-message" id="toastMessage">Action completed</span>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,5 @@
+# Sensitive local server data (admin password hashes)
+server/data/users.json
+server/data/*.tmp
+*.log
+node_modules/
